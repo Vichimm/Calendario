@@ -1,5 +1,24 @@
 export const TIME_ZONE = 'America/Santiago'
 
+const chileDate = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: TIME_ZONE,
+  year: 'numeric', month: '2-digit', day: '2-digit',
+})
+
+export function dateInChile(now: number) {
+  return chileDate.format(now)
+}
+
+// ISO calendar dates are compared at UTC midnight so DST never changes the day count.
+export function daysTogether(start: string, today: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start) || start > today) return null
+  const timestamp = Date.parse(start)
+  if (!Number.isFinite(timestamp) || new Date(timestamp).toISOString().slice(0, 10) !== start) {
+    return null
+  }
+  return (Date.parse(today) - timestamp) / 86_400_000
+}
+
 const chileClock = new Intl.DateTimeFormat('en-GB', {
   timeZone: TIME_ZONE,
   year: 'numeric',
@@ -43,7 +62,8 @@ export function readProgress(key: string, dayCount: number): number[] {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
     if (Array.isArray(saved)) {
-      return saved.filter((day): day is number => Number.isInteger(day) && day >= 1 && day <= dayCount)
+      const valid = saved.filter((day): day is number => Number.isInteger(day) && day >= 1 && day <= dayCount)
+      return Array.from(new Set(valid))
     }
   } catch {
     // Private browsing or an old entry can make storage unavailable.

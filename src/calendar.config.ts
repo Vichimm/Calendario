@@ -1,5 +1,6 @@
 export interface Photo {
   src: string
+  thumbnail?: string
   alt: string
   caption: string
 }
@@ -18,6 +19,8 @@ export interface Day {
 
 export const calendar = {
   year: 2026,
+  // Fecha de inicio en formato AAAA-MM-DD. También se puede elegir en Tiempo juntos.
+  togetherSince: '2026-05-01',
   to: 'Mi amor',
   from: 'Con todo mi amor',
   welcome: '24 días, 24 razones para recordarte cuánto te amo. Esta Navidad quiero regalarte algo diferente: un pedacito de mi corazón cada día. ❤️',
@@ -29,31 +32,37 @@ export const calendar = {
   photos: {
     comienzo: {
       src: '/media/bajo-el-arbol.jpg',
+      thumbnail: '/media/thumbs/bajo-el-arbol.webp',
       alt: 'Selfie de los dos bajo un árbol',
       caption: 'Una tarde contigo',
     },
     aventura: {
       src: '/media/besos-entre-flores.jpg',
+      thumbnail: '/media/thumbs/besos-entre-flores.webp',
       alt: 'Los dos besándose frente a un estanque en un jardín',
       caption: 'Besos entre flores',
     },
     favorita: {
       src: '/media/fotos-de-cabina.jpg',
+      thumbnail: '/media/thumbs/fotos-de-cabina.webp',
       alt: 'Dos tiras de fotos de cabina con poses de los dos',
       caption: 'Nuestras fotos de cabina',
     },
     abrazo: {
       src: '/media/abrazo-en-el-pasto.jpg',
+      thumbnail: '/media/thumbs/abrazo-en-el-pasto.webp',
       alt: 'Los dos abrazados sobre el pasto',
       caption: 'Abrazados al sol',
     },
     espejo: {
       src: '/media/beso-en-el-espejo.jpg',
+      thumbnail: '/media/thumbs/beso-en-el-espejo.webp',
       alt: 'Los dos besándose frente al espejo',
       caption: 'Un beso frente al espejo',
     },
     camisetas: {
       src: '/media/camisetas-a-juego.jpg',
+      thumbnail: '/media/thumbs/camisetas-a-juego.webp',
       alt: 'Los dos abrazados con camisetas blancas a juego',
       caption: 'Con la misma camiseta',
     },

@@ -1,35 +1,35 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { Camera, Heart, Sparkles, Ticket, X } from 'lucide-react'
-import { motion, useReducedMotion } from 'framer-motion'
+import { useState } from 'react'
+import { Heart, MailOpen, Snowflake, Ticket } from 'lucide-react'
+import { useReducedMotion } from 'framer-motion'
 import { calendar } from '../calendar.config'
-import type { Extra, Photo } from '../calendar.config'
+import type { Extra } from '../calendar.config'
+import { paperFor, Ribbon } from './AdventCalendar'
 import { Celebration } from './Decorations'
+import { Dialog } from './Dialog'
+import { Photos } from './Photos'
 import { SongPlayer } from './Music'
 import type { MusicState } from './Music'
+import './gifts.css'
 
-function PhotoFrame({ photo }: { photo: Photo }) {
-  const [failed, setFailed] = useState(false)
+function ChristmasLetter() {
+  const [open, setOpen] = useState(false)
   return (
-    <figure className="photo-frame">
-      {photo.src && !failed ? (
-        <img src={photo.src} alt={photo.alt} onError={() => setFailed(true)} />
-      ) : (
-        <div className="photo-placeholder">
-          <Camera size={25} aria-hidden="true" />
-          <span>Aquí va nuestra foto</span>
-        </div>
-      )}
-      <figcaption>{photo.caption}</figcaption>
-    </figure>
-  )
-}
-
-function Photos({ ids }: { ids: string[] }) {
-  const photos: Record<string, Photo> = calendar.photos
-  return (
-    <div className="photo-grid">
-      {ids.map((id) => photos[id] && <PhotoFrame key={id} photo={photos[id]} />)}
-    </div>
+    <section className="letter-stage" aria-label="Carta de amor">
+      <button
+        type="button" className="envelope-button" aria-expanded={open}
+        aria-controls="letter" onClick={() => setOpen(!open)}
+      >
+        <span className="envelope" aria-hidden="true">
+          <span className="paper-inside" /><span className="flap" />
+          <span className="seal"><Heart size={19} fill="currentColor" /></span>
+        </span>
+        <span className="letter-action"><MailOpen size={17} aria-hidden="true" />{open ? 'Guardar la carta' : 'Abrir mi carta'}</span>
+      </button>
+      <div className="love-letter" id="letter" hidden={!open}>
+        {calendar.final.letter.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+        <p className="signature">{calendar.from}</p>
+      </div>
+    </section>
   )
 }
 
@@ -67,11 +67,7 @@ function Surprise({ extra, music, shower }: {
     case 'final':
       return (
         <>
-          <section className="love-letter" aria-label="Carta de amor">
-            <Heart size={23} aria-hidden="true" />
-            {calendar.final.letter.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-            <p className="signature">{calendar.from}</p>
-          </section>
+          <ChristmasLetter />
           <Photos ids={calendar.final.photos} />
           <p className="final-message">{calendar.final.message}</p>
           <button type="button" className="primary-button final-button" onClick={shower}>
@@ -87,46 +83,37 @@ export function GiftDialog({ day, close, music }: {
   close: () => void
   music: MusicState
 }) {
-  const dialog = useRef<HTMLDialogElement>(null)
   const [heartShowers, setHeartShowers] = useState(0)
   const reduceMotion = useReducedMotion()
   const gift = calendar.days[day - 1]
   const isFinal = gift.extra?.type === 'final'
-
-  useLayoutEffect(() => {
-    const element = dialog.current
-    element?.showModal()
-    return () => element?.close()
-  }, [])
-
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="gift-title"
-      className="gift-dialog"
-      onCancel={(event) => { event.preventDefault(); close() }}
-      onClick={(event) => { if (event.target === event.currentTarget) close() }}
+    <Dialog
+      titleId="gift-title" closeLabel="Cerrar sorpresa"
+      className={`gift-dialog ${isFinal ? 'christmas-eve' : ''}`} onClose={close}
     >
-      <button type="button" className="circle-button dialog-close" aria-label="Cerrar sorpresa" onClick={close}>
-        <X size={20} />
-      </button>
-      <motion.div
-        className="dialog-panel"
-        initial={reduceMotion ? false : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.28, ease: 'easeOut' }}
-      >
-        <div className="dialog-medallion"><Heart size={25} fill="currentColor" aria-hidden="true" /></div>
-        <p className="eyebrow dialog-date"><Sparkles size={14} aria-hidden="true" /> {day} de diciembre</p>
-        <h2 id="gift-title">{isFinal ? 'Feliz Navidad, mi amor' : `Día ${day}`}</h2>
-        <p className="gift-phrase">{gift.phrase}</p>
+      {!reduceMotion && (
+        <div className={`opening-gift paper-${paperFor(day)}`} aria-hidden="true">
+          <div className="box-base"><span>{day}</span></div>
+          <div className="box-lid"><Ribbon /></div>
+        </div>
+      )}
+      <div className="dialog-panel">
+        <div className="gift-intro">
+          <div className="seal">
+            {isFinal ? <Snowflake aria-hidden="true" /> : <Heart size={24} fill="currentColor" aria-hidden="true" />}
+          </div>
+          <p className="eyebrow dialog-date">{day} de diciembre</p>
+          <h2 id="gift-title">{isFinal ? 'Feliz Navidad, mi amor' : `Día ${day}`}</h2>
+          <p className="gift-phrase">{gift.phrase}</p>
+        </div>
         {gift.extra && <Surprise extra={gift.extra} music={music} shower={() => setHeartShowers((count) => count + 1)} />}
-      </motion.div>
+      </div>
       {heartShowers > 0 ? (
         <Celebration key={heartShowers} kind="hearts" />
       ) : (
         <Celebration kind={isFinal ? 'final' : 'gift'} />
       )}
-    </dialog>
+    </Dialog>
   )
 }

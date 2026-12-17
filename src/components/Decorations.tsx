@@ -1,54 +1,56 @@
 import type { CSSProperties } from 'react'
-import { Heart, Sparkle } from 'lucide-react'
+import { useReducedMotion } from 'framer-motion'
 
 export function Atmosphere() {
   return (
     <div className="atmosphere" aria-hidden="true">
-      {[5, 11, 19, 26, 32, 39, 46, 51, 58, 63, 69, 73, 79, 86, 92, 97].map((left, index) => (
+      {Array.from({ length: 34 }, (_, index) => (
         <i
           className="snowflake"
-          key={left}
+          key={index}
           style={{
-            '--left': left + '%',
-            '--delay': -(index * 2.75) + 's',
-            '--duration': 15 + (index % 5) * 3 + 's',
-            '--size': 2 + (index % 4) + 'px',
+            '--left': 1 + (index * 37 % 99) + '%',
+            '--delay': -(index * 3.73) + 's',
+            '--duration': 11 + (index % 6) * 2 + 's',
+            '--size': 1.5 + (index % 4) * .85 + 'px',
           } as CSSProperties}
         />
       ))}
-      <Heart className="ambient-heart ambient-one" />
-      <Heart className="ambient-heart ambient-two" />
-      <Sparkle className="ambient-star ambient-three" />
-      <Sparkle className="ambient-star ambient-four" />
-      <Heart className="ambient-heart ambient-five" />
+      <div className="hero-lights">
+        <i /><i /><i /><i /><i /><i /><i />
+      </div>
     </div>
   )
 }
 
-const particleColors = ['#dc6385', '#f6adba', '#eec17a', '#fff0c4', '#a52951']
+const particleColors = ['#df6481', '#eba4b0', '#efba70', '#fff0c4', '#bd3056']
 
 export function Celebration({ kind }: { kind: 'gift' | 'hearts' | 'final' }) {
-  const count = kind === 'hearts' ? 50 : kind === 'final' ? 36 : 24
+  const reduce = useReducedMotion()
+  if (reduce) return kind === 'hearts' ? <p className="still-hearts" aria-hidden="true">♥ ♥ ♥</p> : null
+  const count = kind === 'hearts' ? 50 : kind === 'final' ? 66 : 22
   return (
     <div className={`celebration celebration--${kind}`} aria-hidden="true">
       {Array.from({ length: count }, (_, index) => {
-        const angle = index * 2.39996
-        const distance = 18 + (index * 11) % 65
-        const heart = kind === 'hearts' || index % 5 === 0
+        const group = index % 3
+        const firework = kind === 'final'
+        const angle = firework ? Math.floor(index / 3) * Math.PI / 11 : index * 2.39996
+        const distance = firework ? 90 + index % 2 * 54 : 80 + index * 23 % 200
+        const heart = kind === 'hearts' || (!firework && index % 4 === 0)
+        const delay = kind === 'hearts' ? index % 12 * .09 : (firework ? 1.05 : .52) + group * .26
         return (
           <span
             className={heart ? 'particle particle-heart' : 'particle'}
             key={index}
             style={{
-              '--left': kind === 'hearts' ? (index * 29 % 97) + '%' : 18 + (index % 3) * 32 + '%',
-              '--top': kind === 'final' ? 20 + (index % 3) * 19 + '%' : '25%',
-              '--x': Math.cos(angle) * distance + 'vw',
-              '--y': Math.sin(angle) * distance + 'vh',
+              '--left': kind === 'hearts' ? (index * 29 % 97) + '%' : 18 + group * 32 + '%',
+              '--top': firework ? [25, 12, 31][group] + '%' : '36%',
+              '--x': Math.cos(angle) * distance + 'px',
+              '--y': Math.sin(angle) * distance + 'px',
               '--turn': (index * 77 % 430 - 215) + 'deg',
-              '--tone': particleColors[index % particleColors.length],
-              '--delay': kind === 'hearts' ? (index % 12) * 0.12 + 's' : (index % 3) * 0.24 + 's',
-              '--size': (heart ? 14 + index % 20 : 4 + index % 6) + 'px',
-              '--duration': kind === 'hearts' ? 2.3 + (index % 4) * 0.3 + 's' : '1.65s',
+              '--tone': firework ? ['#ffd69c', '#ffb5ce', '#ffebbc'][group] : particleColors[index % 5],
+              '--delay': delay + 's',
+              '--size': (heart ? 14 + index % 20 : 3 + index % 4) + 'px',
             } as CSSProperties}
           >
             {heart && '♥'}

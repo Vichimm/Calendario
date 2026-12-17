@@ -1,10 +1,11 @@
 {
   "name": "nuestro-adviento-de-amor",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "test": "node --experimental-strip-types --test tests/calendar.test.mjs",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },
